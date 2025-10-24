@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Platform Pendaftaran Event Kampus</title>
+    <style>
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        background-color: #f4f7f9;
+        color: #333;
+      }
+      .container {
+        max-width: 900px;
+        margin: 20px auto;
+        padding: 20px;
+      }
+      h1,
+      h2 {
+        text-align: center;
+        color: #0056b3;
+      }
+      #event-list {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 20px;
+      }
+      .event-card {
+        background-color: white;
+        border: 1px solid #e0e0e0;
+        border-radius: 8px;
+        padding: 20px;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+        transition: transform 0.2s;
+      }
+      .event-card:hover {
+        transform: translateY(-5px);
+      }
+      .event-card h3 {
+        margin-top: 0;
+        color: #007bff;
+      }
+      form {
+        margin-top: 30px;
+        padding: 25px;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        background-color: #fff;
+      }
+      label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: bold;
+      }
+      input,
+      select,
+      button {
+        width: 100%;
+        padding: 12px;
+        margin-bottom: 15px;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+        box-sizing: border-box;
+      }
+      button {
+        background-color: #007bff;
+        color: white;
+        border: none;
+        cursor: pointer;
+        font-size: 16px;
+      }
+      button:hover {
+        background-color: #0056b3;
+      }
+      #message {
+        margin-top: 15px;
+        font-weight: bold;
+        padding: 10px;
+        border-radius: 4px;
+        text-align: center;
+      }
+      .success {
+        background-color: #d4edda;
+        color: #155724;
+      }
+      .error {
+        background-color: #f8d7da;
+        color: #721c24;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>Platform Event Kampus</h1>
+      <h2>Daftar Event Tersedia</h2>
+      <div id="event-list"><p>Memuat event...</p></div>
+
+      <hr style="margin: 40px 0" />
+
+      <h2>Formulir Pendaftaran</h2>
+      <form id="registration-form">
+        <label for="name">Nama Lengkap:</label>
+        <input type="text" id="name" name="name" required />
+
+        <label for="email">Alamat Email:</label>
+        <input type="email" id="email" name="email" required />
+
+        <label for="event-options">Pilih Event:</label>
+        <select id="event-options" name="event_id" required></select>
+
+        <button type="submit">Daftar Sekarang</button>
+      </form>
+      <div id="message"></div>
+    </div>
+
+    <script>
+      const API_URL = "http://127.0.0.1:8000";
+
+      async function fetchEvents() {
+        try {
+          const response = await fetch(`${API_URL}/events`);
+          if (!response.ok) throw new Error("Network response was not ok");
+          const events = await response.json();
+
+          const eventList = document.getElementById("event-list");
+          const eventOptions = document.getElementById("event-options");
+          eventList.innerHTML = "";
+          eventOptions.innerHTML = "";
+
+          if (events.length === 0) {
+            eventList.innerHTML = "<p>Saat ini belum ada event yang tersedia.</p>";
+            return;
+          }
+
+          events.forEach((event) => {
+            eventList.innerHTML += `
+                        <div class="event-card">
+                            <h3>${event.title}</h3>
+                            <p><strong>Tanggal:</strong> ${new Date(event.date).toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" })}</p>
+                            <p><strong>Lokasi:</strong> ${event.location}</p>
+                            <p><strong>Kuota:</strong> ${event.quota}</p>
+                        </div>
+                    `;
+            eventOptions.innerHTML += `<option value="${event.id}">${event.title}</option>`;
+          });
+        } catch (error) {
+          console.error("Gagal mengambil data event:", error);
+          document.getElementById("event-list").innerHTML = '<p style="color: red;">Gagal memuat event. Pastikan server backend berjalan.</p>';
+        }
+      }
+
+      document.getElementById("registration-form").addEventListener("submit", async function (e) {
+        e.preventDefault();
+        const messageDiv = document.getElementById("message");
+        messageDiv.innerHTML = ""; // Reset pesan
+
+        const formData = {
+          name: document.getElementById("name").value,
+          email: document.getElementById("email").value,
+          event_id: parseInt(document.getElementById("event-options").value),
+        };
+
+        try {
+          const response = await fetch(`${API_URL}/register`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(formData),
+          });
+
+          if (response.status === 201) {
+            messageDiv.textContent = "Pendaftaran berhasil! Terima kasih telah mendaftar.";
+            messageDiv.className = "success";
+            this.reset();
+          } else {
+            const errorData = await response.json();
+            messageDiv.textContent = `Pendaftaran gagal: ${errorData.detail}`;
+            messageDiv.className = "error";
+          }
+        } catch (error) {
+          console.error("Terjadi kesalahan:", error);
+          messageDiv.textContent = "Terjadi kesalahan koneksi ke server.";
+          messageDiv.className = "error";
+        }
+      });
+
+      document.addEventListener("DOMContentLoaded", fetchEvents);
+    </script>
+  </body>
+</html>
