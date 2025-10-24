@@ -40,8 +40,8 @@ Ikuti langkah-langkah berikut untuk menjalankan proyek ini di lingkungan lokal A
 
 # 1. Clone repository ini (jika belum)
 
-git clone [URL_REPOSITORY_ANDA]
-cd uts_interoperabilitas
+git clone https://github.com/DanielWidhi/interoperability-final-gede-daniel-widhi-anantha.git
+cd interoperability-final-gede-daniel-widhi-anantha
 
 # 2. Masuk ke direktori backend
 
